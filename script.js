@@ -1,8 +1,10 @@
-// SpendWise - expense tracker logic
+// SpendWise v2 - expense tracker with monthly budget
 const STORAGE_KEY = "spendwise-transactions";
+const BUDGET_KEY = "spendwise-budget";
 
 const descInput = document.getElementById("desc");
 const amountInput = document.getElementById("amount");
+const dateInput = document.getElementById("date");
 const typeInput = document.getElementById("type");
 const categoryInput = document.getElementById("category");
 const addBtn = document.getElementById("add-btn");
@@ -12,14 +14,38 @@ const errorEl = document.getElementById("error");
 const listEl = document.getElementById("list");
 const emptyEl = document.getElementById("empty");
 const breakdownEl = document.getElementById("breakdown");
+const budgetInput = document.getElementById("budget-input");
+const budgetBtn = document.getElementById("budget-btn");
+const budgetFill = document.getElementById("budget-fill");
+const budgetText = document.getElementById("budget-text");
 
 let transactions = loadTransactions();
+let budget = loadBudget();
+
+function todayISO() {
+  return new Date().toISOString().slice(0, 10);
+}
 
 function loadTransactions() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    // Upgrade older entries that stored the date as plain text
+    return data.map(t => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(t.date || "")) {
+        t.date = new Date(t.id).toISOString().slice(0, 10);
+      }
+      return t;
+    });
   } catch (e) {
     return [];
+  }
+}
+
+function loadBudget() {
+  try {
+    return parseFloat(localStorage.getItem(BUDGET_KEY)) || 0;
+  } catch (e) {
+    return 0;
   }
 }
 
@@ -28,6 +54,14 @@ function saveTransactions() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
   } catch (e) {
     console.warn("Could not save transactions:", e);
+  }
+}
+
+function saveBudget() {
+  try {
+    localStorage.setItem(BUDGET_KEY, String(budget));
+  } catch (e) {
+    console.warn("Could not save budget:", e);
   }
 }
 
@@ -55,9 +89,10 @@ function addTransaction() {
     amount,
     type: typeInput.value,
     category: categoryInput.value,
-    date: new Date().toLocaleDateString()
+    date: dateInput.value || todayISO()
   });
 
+  transactions.sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
   saveTransactions();
   descInput.value = "";
   amountInput.value = "";
@@ -80,6 +115,30 @@ function renderSummary() {
   const balance = income - expense;
   balanceEl.textContent = (balance < 0 ? "-" : "") + money(Math.abs(balance));
   balanceEl.className = balance < 0 ? "neg" : "";
+}
+
+function renderBudget() {
+  const month = todayISO().slice(0, 7);
+  const spent = transactions
+    .filter(t => t.type === "expense" && t.date.startsWith(month))
+    .reduce((s, t) => s + t.amount, 0);
+
+  if (budget <= 0) {
+    budgetFill.style.width = "0%";
+    budgetFill.classList.remove("over");
+    budgetText.textContent = "Set a monthly budget to track your spending.";
+    return;
+  }
+
+  const pct = Math.min(spent / budget * 100, 100);
+  budgetFill.style.width = pct + "%";
+  budgetFill.classList.toggle("over", spent > budget);
+
+  if (spent > budget) {
+    budgetText.textContent = "Over budget by " + money(spent - budget) + " this month.";
+  } else {
+    budgetText.textContent = money(spent) + " of " + money(budget) + " spent. " + money(budget - spent) + " left this month.";
+  }
 }
 
 function renderBreakdown() {
@@ -128,7 +187,7 @@ function renderList() {
     name.textContent = t.description;
     const meta = document.createElement("div");
     meta.className = "meta";
-    meta.textContent = t.category + " - " + t.date;
+    meta.textContent = t.category + " - " + new Date(t.date + "T00:00:00").toLocaleDateString();
     info.append(name, meta);
 
     const amt = document.createElement("span");
@@ -148,6 +207,7 @@ function renderList() {
 
 function render() {
   renderSummary();
+  renderBudget();
   renderBreakdown();
   renderList();
 }
@@ -156,7 +216,16 @@ addBtn.addEventListener("click", addTransaction);
 [descInput, amountInput].forEach(el =>
   el.addEventListener("keydown", e => { if (e.key === "Enter") addTransaction(); })
 );
+
+budgetBtn.addEventListener("click", () => {
+  const value = parseFloat(budgetInput.value);
+  budget = isNaN(value) || value < 0 ? 0 : value;
+  saveBudget();
+  renderBudget();
+});
+
 filterInput.addEventListener("change", renderList);
+
 clearBtn.addEventListener("click", () => {
   if (confirm("Delete all transactions?")) {
     transactions = [];
@@ -165,5 +234,7 @@ clearBtn.addEventListener("click", () => {
   }
 });
 
+dateInput.value = todayISO();
+if (budget > 0) budgetInput.value = budget;
 document.getElementById("year").textContent = new Date().getFullYear();
 render();

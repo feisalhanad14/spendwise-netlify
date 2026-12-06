@@ -35,8 +35,10 @@ body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1.25rem;
+  align-items: start;
 }
 .balance, .wide { grid-column: 1 / -1; }
+.column { display: grid; gap: 1.25rem; }
 
 .balance {
   background: var(--card);
@@ -98,8 +100,16 @@ input:focus-visible, select:focus-visible, .btn:focus-visible, .del:focus-visibl
   margin-top: 1rem;
 }
 .btn.ghost:hover { background: #fbeeea; }
+.btn[hidden] { display: none; }
 
 .error { color: var(--expense); font-size: 0.9rem; min-height: 1.2em; }
+
+/* Budget */
+.budget-row { display: flex; gap: 0.6rem; margin-bottom: 1rem; }
+.budget-row input { flex: 1; min-width: 0; }
+.budget-track { height: 14px; margin-bottom: 0.5rem; }
+.budget-fill { background: var(--income); }
+.budget-fill.over { background: var(--expense); }
 
 /* Category breakdown */
 .bar-row { margin-bottom: 0.9rem; }
