@@ -27,14 +27,16 @@ https://spendwise-netlify.netlify.app
 8. Tested all features on the live URL.
 
 ## Challenges Encountered During Deployment
-- A repository named spendwise already existed on my GitHub, so I used spendwise-netlify.
-- I first landed on Netlify's drag-and-drop page instead of the Import from Git option.
-- A mistyped Git email and a command pasted twice caused terminal errors that I fixed.
-- [Add anything else that happened to you.]
+- A repository named spendwise already existed on my GitHub, so I used the name spendwise-netlify instead.
+- I first landed on Netlify's drag-and-drop page instead of the Import from Git option, and had to find the right screen.
+- A mistyped Git email and commands pasted together on one line caused terminal errors, which I fixed by running them one at a time.
+- The Netlify app was suspended in my GitHub settings, so Netlify could not see my repository until I unsuspended it.
+- My site showed "Site not found" until I finished the Netlify import, and then it was private by default, so I changed Project visibility to Public.
 
 ## Lessons Learned
 - Continuous deployment means every push to GitHub updates the live site automatically.
 - The basic Git workflow is add, commit, push.
 - Static sites need no build step, so Netlify can publish them directly.
 - Testing the live site is as important as testing locally.
-- [Add one lesson in your own words.]
+- New Netlify projects can be private by default, so I must check the visibility setting before sharing the link.
+- Reading error messages carefully helps me find the real cause of a problem.
