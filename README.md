@@ -11,7 +11,7 @@ SpendWise is a personal expense tracker that lets users record income and expens
 - Netlify
 
 ## GitHub Repository
-https://github.com/YOUR-USERNAME/spendwise
+https://github.com/feisalhanad14/spendwise-netlify
 
 ## Live Website
 (Netlify URL will go here)
